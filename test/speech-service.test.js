@@ -54,3 +54,85 @@ test('speech service rejects an invalid command override before playback starts'
     /ENOENT|no such file|not found/i
   )
 })
+
+test('speech service prefers spd-say before espeak on non-darwin platforms', async () => {
+  const lookups = []
+  let spawned = null
+  const service = createSpeechService({
+    platform: 'linux',
+    lookupRunner: async (_command, args) => {
+      lookups.push(args.at(-1))
+    },
+    spawnImpl: (command, args) => {
+      spawned = { command, args }
+      return {
+        once: () => {},
+        kill: () => {}
+      }
+    }
+  })
+
+  await service.speakText('Mission log')
+
+  assert.deepEqual(lookups, ['command -v spd-say'])
+  assert.equal(spawned.command, 'spd-say')
+})
+
+test('speech service clips oversized text before spawning', async () => {
+  let spawned = null
+  const service = createSpeechService({
+    platform: 'darwin',
+    spawnImpl: (command, args) => {
+      spawned = { command, args }
+      return {
+        once: () => {},
+        kill: () => {}
+      }
+    }
+  })
+
+  await service.speakText('a'.repeat(6000))
+
+  assert.equal(spawned.command, 'say')
+  assert.equal(spawned.args[0].length, 5000)
+})
+
+test('speech service falls back to espeak when spd-say is unavailable', async () => {
+  const lookups = []
+  let spawned = null
+  const service = createSpeechService({
+    platform: 'linux',
+    lookupRunner: async (_command, args) => {
+      const lookup = args.at(-1)
+      lookups.push(lookup)
+
+      if (lookup.includes('spd-say')) {
+        throw new Error('missing')
+      }
+    },
+    spawnImpl: (command, args) => {
+      spawned = { command, args }
+      return {
+        once: () => {},
+        kill: () => {}
+      }
+    }
+  })
+
+  await service.speakText('Fallback command')
+
+  assert.deepEqual(lookups, ['command -v spd-say', 'command -v espeak'])
+  assert.equal(spawned.command, 'espeak')
+  assert.equal(spawned.args[0], 'Fallback command')
+})
+
+test('speech service rejects blank or whitespace-only text', async () => {
+  const service = createSpeechService({
+    platform: 'darwin'
+  })
+
+  await assert.rejects(
+    () => service.speakText('   \n\t '),
+    /Nothing to read aloud/
+  )
+})

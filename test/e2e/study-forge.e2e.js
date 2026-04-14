@@ -38,7 +38,7 @@ test('renders the premium PDF reading workspace and generates a recap', async ()
     await expect(page.locator('#statusBox')).toContainText('Inspection complete.', {
       timeout: 120000
     })
-    await expect(page.locator('#selectionSummary')).toContainText('6 of 6 selected')
+    await expect(page.locator('#selectionSummary')).toContainText('9 of 9 selected')
     await expect(page.locator('#selectionDetails')).toContainText('Main character: Earl.')
     await expect(page.locator('#openaiStatus')).toContainText('OpenAI locked')
     await page.getByRole('button', { name: 'Summarize' }).click()
@@ -46,21 +46,21 @@ test('renders the premium PDF reading workspace and generates a recap', async ()
     await expect(page.locator('#buddyOutput')).toContainText('OPENAI_API_KEY')
 
     const checkboxes = page.locator('.section-checkbox')
-    await expect(checkboxes).toHaveCount(6, { timeout: 120000 })
+    await expect(checkboxes).toHaveCount(9, { timeout: 120000 })
 
-    await page.getByRole('button', { name: 'Open' }).nth(1).click()
-    await expect(page.locator('#readerPane')).toContainText('Abstract')
+    await page.getByRole('button', { name: 'Open' }).nth(0).click()
+    await expect(page.locator('#readerPane')).toContainText('Introduction')
 
-    for (let index = 2; index < 6; index += 1) {
+    for (let index = 2; index < 9; index += 1) {
       await checkboxes.nth(index).uncheck()
     }
 
     await page.locator('#notesEditor').fill('Tie the framing back to how I study with agents.')
-    await expect(page.locator('#selectionSummary')).toContainText('2 of 6 selected')
+    await expect(page.locator('#selectionSummary')).toContainText('2 of 9 selected')
 
     await page.locator('#readerPane').getByRole('button', { name: 'Read aloud' }).click()
     await expect(page.locator('#statusBox')).toContainText('Reading aloud.')
-    await expect(page.locator('#readingTitle')).toContainText('Abstract')
+    await expect(page.locator('#readingTitle')).toContainText('Introduction')
     await page.getByRole('button', { name: 'Stop Reading' }).click()
     await expect(page.locator('#statusBox')).toContainText('Read-aloud stopped.')
 

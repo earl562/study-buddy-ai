@@ -61,7 +61,7 @@ export function createStudyPipeline(overrides = {}) {
   async function inspectSourceInternal({
     inputKind,
     source,
-    sectionLimit = 6
+    sectionLimit = 20
   }) {
     const normalizedSource = source?.trim()
     if (!normalizedSource) {
@@ -166,7 +166,7 @@ export function createStudyPipeline(overrides = {}) {
     selectedSectionIds,
     sectionNotesById = {},
     protagonistName = 'You',
-    sectionLimit = 6
+    sectionLimit = 20
   }) {
     try {
       const cacheKey = buildInspectionKey({
@@ -185,6 +185,14 @@ export function createStudyPipeline(overrides = {}) {
 
       if (Array.isArray(selectedSectionIds) && selectedSectionIds.length === 0) {
         throw new Error('Select at least one section before generating study output.')
+      }
+
+      if (Array.isArray(selectedSectionIds)) {
+        const knownIds = new Set(inspection.sections.map((section) => section.id))
+        const unknownIds = selectedSectionIds.filter((sectionId) => !knownIds.has(sectionId))
+        if (unknownIds.length > 0) {
+          throw new Error(`Unknown selected section ids: ${unknownIds.join(', ')}`)
+        }
       }
 
       const selectedIds = new Set(
@@ -246,7 +254,7 @@ export function createStudyPipeline(overrides = {}) {
     inputKind,
     source,
     sectionId,
-    sectionLimit = 6
+    sectionLimit = 20
   }) {
     const cacheKey = buildInspectionKey({
       inputKind,

@@ -35,3 +35,39 @@ test('exportDocx writes a docx file containing selected sections and reader note
   assert.equal(stdout.includes('Summary: A concise summary.'), true)
   assert.equal(stdout.includes('Sci-fi narration: A sci-fi retelling.'), true)
 })
+
+test('exportDocx preserves multi-section order and omits empty notes blocks', async () => {
+  const filePath = await exportDocx({
+    title: 'Study Forge Multi Section Export',
+    source: 'unit-test',
+    sections: [
+      {
+        title: 'Opening',
+        listenerNotes: '',
+        summary: 'First summary.',
+        narrative: 'First narrative.',
+        text: 'Opening text',
+        wordCount: 40
+      },
+      {
+        title: 'Methods',
+        listenerNotes: 'Remember the evaluation setup.',
+        summary: 'Second summary.',
+        narrative: 'Second narrative.',
+        text: 'Methods text',
+        wordCount: 50
+      }
+    ]
+  })
+
+  const { stdout } = await execFileAsync('unzip', ['-p', filePath, 'word/document.xml'])
+
+  assert.equal(stdout.indexOf('Opening') < stdout.indexOf('Methods'), true)
+  assert.equal(stdout.includes('Reader notes: Remember the evaluation setup.'), true)
+  assert.equal(stdout.includes('Reader notes: </w:t>'), false)
+  assert.equal(stdout.includes('Reader notes: Remember the evaluation setup.</w:t>'), true)
+  assert.equal(stdout.includes('Summary: First summary.'), true)
+  assert.equal(stdout.includes('Summary: Second summary.'), true)
+  assert.equal(stdout.includes('Sci-fi narration: First narrative.'), true)
+  assert.equal(stdout.includes('Sci-fi narration: Second narrative.'), true)
+})

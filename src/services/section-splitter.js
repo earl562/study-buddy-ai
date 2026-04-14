@@ -26,6 +26,13 @@ function wordCount(text) {
   return text.split(/\s+/).filter(Boolean).length
 }
 
+function normalizeTitleForMatch(title) {
+  return normalizeHeading(title)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
 function slugifySectionTitle(title) {
   const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
   return slug || 'section'
@@ -74,12 +81,134 @@ function buildFallbackSections(text, {
     .slice(0, maxSections)
 }
 
+function parseNumberedHeading(line) {
+  const match = /^(?<number>\d+(?:\.\d+)*)\s+(?<title>.+)$/.exec(line.trim())
+  if (!match?.groups) return null
+
+  return {
+    number: match.groups.number,
+    title: normalizeHeading(match.groups.title)
+  }
+}
+
+function parseTocEntry(line) {
+  const match = /^(?<number>\d+(?:\.\d+)*)\s+(?<title>.+?)\s+(?:\.\s*){2,}(?<page>\d+)\s*$/.exec(line.trim())
+  if (!match?.groups) return null
+
+  return {
+    number: match.groups.number,
+    title: normalizeHeading(match.groups.title),
+    page: Number(match.groups.page)
+  }
+}
+
+function titlesMatch(left, right) {
+  const a = normalizeTitleForMatch(left)
+  const b = normalizeTitleForMatch(right)
+  return a === b || a.startsWith(b) || b.startsWith(a)
+}
+
+function extractTocEntries(lines) {
+  const contentsIndex = lines.findIndex((line) => /^contents$/i.test(line.trim()))
+  if (contentsIndex === -1) {
+    return {
+      entries: [],
+      endIndex: -1
+    }
+  }
+
+  const entries = []
+  let endIndex = contentsIndex
+
+  for (let index = contentsIndex + 1; index < lines.length; index += 1) {
+    const line = lines[index].trim()
+    if (!line) continue
+    if (/^\d+\s*$/.test(line)) {
+      endIndex = index
+      continue
+    }
+
+    const tocEntry = parseTocEntry(line)
+    if (tocEntry) {
+      entries.push(tocEntry)
+      endIndex = index
+      continue
+    }
+
+    if (entries.length > 0 && parseNumberedHeading(line)) {
+      break
+    }
+  }
+
+  return {
+    entries,
+    endIndex
+  }
+}
+
+function buildSectionsFromContents(lines, { maxSections }) {
+  const { entries: tocEntries, endIndex } = extractTocEntries(lines)
+  const rootEntries = tocEntries.filter((entry) => !entry.number.includes('.'))
+
+  if (rootEntries.length === 0) {
+    return []
+  }
+
+  const matchedRoots = []
+  let searchStart = endIndex
+
+  for (const rootEntry of rootEntries) {
+    const matchedIndex = lines.findIndex((line, index) => {
+      if (index <= searchStart) return false
+      const heading = parseNumberedHeading(line)
+      return heading
+        && heading.number === rootEntry.number
+        && titlesMatch(rootEntry.title, heading.title)
+    })
+
+    if (matchedIndex === -1) {
+      continue
+    }
+
+    matchedRoots.push({
+      ...rootEntry,
+      startIndex: matchedIndex
+    })
+    searchStart = matchedIndex
+  }
+
+  return matchedRoots
+    .map((rootEntry, index) => {
+      const nextRoot = matchedRoots[index + 1]
+      const bodyLines = lines
+        .slice(rootEntry.startIndex + 1, nextRoot ? nextRoot.startIndex : lines.length)
+        .map((line) => line.trim())
+        .filter(Boolean)
+      const text = bodyLines.join(' ')
+
+      return {
+        id: `${rootEntry.number.replace(/\./g, '-')}-${slugifySectionTitle(rootEntry.title)}`,
+        outlineNumber: rootEntry.number,
+        title: rootEntry.title,
+        text,
+        wordCount: wordCount(text)
+      }
+    })
+    .filter((section) => section.wordCount > 0)
+    .slice(0, maxSections)
+}
+
 export function splitIntoSections(text, {
-  maxSections = 8,
+  maxSections = 20,
   minWordsPerSection = 80,
   targetWordsPerSection = 220
 } = {}) {
   const lines = text.split('\n')
+  const tocSections = buildSectionsFromContents(lines, { maxSections })
+  if (tocSections.length > 0) {
+    return tocSections
+  }
+
   const sections = []
   let current = null
   let sawExplicitHeading = false
