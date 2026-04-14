@@ -20,16 +20,25 @@ test('summarizeSection extracts a concise deterministic summary', () => {
 })
 
 test('createSciFiNarrative rewrites the section into a stable sci-fi voice', () => {
-  const narrative = createSciFiNarrative(section)
+  const narrative = createSciFiNarrative(section, {
+    protagonistName: 'Earl',
+    listenerNotes: 'sandbox boundaries matter the most'
+  })
 
   assert.equal(narrative.includes('research cruiser'), true)
   assert.equal(narrative.includes('mission briefing'), true)
+  assert.equal(narrative.includes('Earl'), true)
+  assert.equal(narrative.includes('sandbox boundaries matter the most'), true)
 })
 
 test('generateSectionOutputs uses the local deterministic writer', async () => {
-  const result = await generateSectionOutputs(section)
+  const result = await generateSectionOutputs(section, {
+    protagonistName: 'Earl',
+    listenerNotes: 'context windows are part of the challenge'
+  })
 
   assert.equal(result.modeUsed, 'local-template')
   assert.equal(typeof result.summary, 'string')
   assert.equal(typeof result.narrative, 'string')
+  assert.equal(result.narrative.includes('Earl'), true)
 })

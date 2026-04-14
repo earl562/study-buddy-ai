@@ -27,6 +27,11 @@ export async function exportDocx({
               text: section.title,
               heading: HeadingLevel.HEADING_1
             }),
+            ...(section.listenerNotes
+              ? [new Paragraph({
+                  text: `Reader notes: ${section.listenerNotes}`
+                })]
+              : []),
             new Paragraph({
               text: `Summary: ${section.summary}`
             }),

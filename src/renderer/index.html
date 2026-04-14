@@ -22,9 +22,17 @@
 
       <main class="main">
         <section class="panel">
-          <h2>Source</h2>
+          <div class="panel-header">
+            <h2>Start Session</h2>
+            <div class="panel-meta">1. Load source  2. Listen and note  3. Generate recap</div>
+          </div>
 
           <div class="grid">
+            <div class="field-row">
+              <label for="protagonistName">Main character</label>
+              <input id="protagonistName" type="text" value="You" placeholder="Your name" />
+            </div>
+
             <div class="field-row">
               <label for="inputKind">Input type</label>
               <select id="inputKind">
@@ -33,14 +41,14 @@
               </select>
             </div>
 
-            <div class="field-row">
+            <div class="field-row compact">
               <label for="sectionLimit">Section limit</label>
               <input id="sectionLimit" type="number" min="1" max="20" value="6" />
             </div>
           </div>
 
           <div class="field-row">
-            <label for="sourceInput">Book / paper URL or local file path</label>
+            <label for="sourceInput">Paste a source URL or choose a local file</label>
             <div class="inline-row">
               <input
                 id="sourceInput"
@@ -50,6 +58,7 @@
               />
               <button id="pickButton" type="button">Choose File</button>
             </div>
+            <div id="sourceSummary" class="micro-note">ArXiv links, local PDFs, and audio files all work here.</div>
           </div>
 
           <div class="button-row">
@@ -58,8 +67,23 @@
           </div>
 
           <p class="micro-note">
-            Inspect first to detect chapters. Generate only uses the sections you leave checked.
+            Inspect first to detect chapters. You can listen to a section, jot your notes, and then
+            generate a sci-fi study packet with you as the main character.
           </p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Now Reading</h2>
+            <div id="readingMeta" class="panel-meta">No section is playing yet.</div>
+          </div>
+          <div class="playback-bar">
+            <div>
+              <div id="readingTitle" class="playback-title">Ready to read aloud</div>
+              <div id="readingHint" class="micro-note">Use Read aloud on a section or generated recap.</div>
+            </div>
+            <button id="stopSpeakingButton" type="button" disabled>Stop Reading</button>
+          </div>
         </section>
 
         <section class="panel">
@@ -67,6 +91,7 @@
             <h2>Detected Chapters</h2>
             <div id="selectionSummary" class="panel-meta">No source inspected yet.</div>
           </div>
+          <div id="selectionDetails" class="micro-note">Inspect a source to start a listening session.</div>
           <div id="sectionBox" class="results">
             <p class="empty-note">Inspect a source to choose chapters before generation.</p>
           </div>

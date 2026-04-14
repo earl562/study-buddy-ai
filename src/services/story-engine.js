@@ -102,25 +102,38 @@ export function summarizeSection(section, {
 }
 
 export function createSciFiNarrative(section, {
-  summary = summarizeSection(section)
+  summary = summarizeSection(section),
+  protagonistName = 'You',
+  listenerNotes = ''
 } = {}) {
   const motifs = pickTopKeywords(section.title, section.text, 3)
   const motifText = motifs.length > 0 ? motifs.join(', ') : "the section's core ideas"
   const briefing = trimWords(lowercaseFirst(summary), 34)
+  const sanitizedName = protagonistName?.trim() || 'You'
+  const notesFragment = listenerNotes?.trim()
+    ? ` Your field notes emphasize ${trimWords(lowercaseFirst(listenerNotes), 22)}.`
+    : ''
 
   return [
-    `In the archive lanes of a research cruiser, "${section.title}" becomes a mission briefing.`,
-    `The crew tracks ${motifText} while the shipboard log records ${briefing}.`,
-    'What began as study notes turns into a sci-fi chronicle about systems, tradeoffs, and survival at the edge of machine intelligence.'
+    `In the archive lanes of a research cruiser, "${section.title}" becomes a mission briefing for ${sanitizedName}.`,
+    `${sanitizedName} tracks ${motifText} while the shipboard log records ${briefing}.${notesFragment}`,
+    `What began as study notes turns into a sci-fi chronicle where ${sanitizedName} learns systems, tradeoffs, and survival at the edge of machine intelligence.`
   ].join(' ')
 }
 
-export async function generateSectionOutputs(section) {
+export async function generateSectionOutputs(section, {
+  protagonistName = 'You',
+  listenerNotes = ''
+} = {}) {
   const summary = summarizeSection(section)
 
   return {
     summary,
-    narrative: createSciFiNarrative(section, { summary }),
+    narrative: createSciFiNarrative(section, {
+      summary,
+      protagonistName,
+      listenerNotes
+    }),
     modeUsed: 'local-template'
   }
 }

@@ -67,13 +67,39 @@ test('generateStudyOutput only exports the selected sections', async () => {
     inputKind: 'pdf',
     source: 'https://arxiv.org/pdf/2604.08224',
     sectionLimit: 6,
-    selectedSectionIds: [selectedId]
+    selectedSectionIds: [selectedId],
+    protagonistName: 'Earl',
+    sectionNotesById: {
+      [selectedId]: 'tool routing is the core concept'
+    }
   })
 
   assert.equal(result.ok, true)
   assert.equal(result.document.sectionCount, 1)
   assert.deepEqual(exportCalls[0], [selectedId])
   assert.equal(result.sections[0].id, selectedId)
+  assert.equal(result.sections[0].listenerNotes, 'tool routing is the core concept')
+  assert.equal(result.modeUsed, 'local-template')
+})
+
+test('generateStudyOutput rejects an explicitly empty selection', async () => {
+  const pipeline = createStudyPipeline({
+    loadPdfBuffer: async () => Buffer.from('pdf'),
+    parsePdfBuffer: async () => ({
+      info: { Title: 'Selection Test PDF' },
+      text: createSamplePaperText()
+    })
+  })
+
+  const result = await pipeline.generateStudyOutput({
+    inputKind: 'pdf',
+    source: 'https://arxiv.org/pdf/2604.08224',
+    sectionLimit: 6,
+    selectedSectionIds: []
+  })
+
+  assert.equal(result.ok, false)
+  assert.match(result.error, /Select at least one section/)
 })
 
 test('inspectStudySource reports local whisper metadata for audio inputs', async () => {

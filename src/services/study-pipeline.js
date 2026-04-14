@@ -163,6 +163,8 @@ export function createStudyPipeline(overrides = {}) {
     inputKind,
     source,
     selectedSectionIds,
+    sectionNotesById = {},
+    protagonistName = 'You',
     sectionLimit = 6
   }) {
     try {
@@ -180,6 +182,10 @@ export function createStudyPipeline(overrides = {}) {
 
       inspectionCache.set(cacheKey, inspection)
 
+      if (Array.isArray(selectedSectionIds) && selectedSectionIds.length === 0) {
+        throw new Error('Select at least one section before generating study output.')
+      }
+
       const selectedIds = new Set(
         selectedSectionIds?.length
           ? selectedSectionIds
@@ -193,9 +199,14 @@ export function createStudyPipeline(overrides = {}) {
 
       const enrichedSections = []
       for (const section of selectedSections) {
-        const outputs = await dependencies.generateSectionOutputs(section)
+        const listenerNotes = sectionNotesById[section.id] || ''
+        const outputs = await dependencies.generateSectionOutputs(section, {
+          protagonistName,
+          listenerNotes
+        })
         enrichedSections.push({
           ...section,
+          listenerNotes,
           summary: outputs.summary,
           narrative: outputs.narrative,
           modeUsed: outputs.modeUsed
@@ -230,6 +241,35 @@ export function createStudyPipeline(overrides = {}) {
     }
   }
 
+  async function getSectionForReading({
+    inputKind,
+    source,
+    sectionId,
+    sectionLimit = 6
+  }) {
+    const cacheKey = buildInspectionKey({
+      inputKind,
+      source,
+      sectionLimit
+    })
+    const inspection = inspectionCache.get(cacheKey) || await inspectSourceInternal({
+      inputKind,
+      source,
+      sectionLimit
+    })
+
+    inspectionCache.set(cacheKey, inspection)
+    const section = inspection.sections.find((entry) => entry.id === sectionId)
+    if (!section) {
+      throw new Error('Requested section was not found in the current inspection.')
+    }
+
+    return {
+      title: inspection.document.title,
+      section
+    }
+  }
+
   function clearInspectionCache() {
     inspectionCache.clear()
   }
@@ -237,6 +277,7 @@ export function createStudyPipeline(overrides = {}) {
   return {
     inspectStudySource,
     generateStudyOutput,
+    getSectionForReading,
     clearInspectionCache
   }
 }
@@ -245,4 +286,5 @@ const defaultStudyPipeline = createStudyPipeline()
 
 export const inspectStudySource = defaultStudyPipeline.inspectStudySource
 export const generateStudyOutput = defaultStudyPipeline.generateStudyOutput
+export const getStudySectionForReading = defaultStudyPipeline.getSectionForReading
 export const clearStudyInspectionCache = defaultStudyPipeline.clearInspectionCache

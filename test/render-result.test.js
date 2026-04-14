@@ -28,14 +28,16 @@ test('renderInspectionMarkup escapes preview content before renderer insertion',
         wordCount: 42
       }
     ]
-  }, ['intro-1'])
+  }, ['intro-1'], { 'intro-1': 'note <b>unsafe</b>' })
 
   assert.equal(markup.includes('<script>alert("title")</script>'), false)
   assert.equal(markup.includes('<img src=x onerror=alert(1)>'), false)
   assert.equal(markup.includes('&lt;script&gt;alert(&quot;title&quot;)&lt;/script&gt;'), true)
   assert.equal(markup.includes('data-section-id="intro-1"'), true)
+  assert.equal(markup.includes('data-read-section="intro-1"'), true)
   assert.equal(markup.includes('checked'), true)
   assert.equal(markup.includes('A &lt;b&gt;preview&lt;/b&gt; with tags.'), true)
+  assert.equal(markup.includes('note &lt;b&gt;unsafe&lt;/b&gt;'), true)
 })
 
 test('renderResultMarkup escapes generated section content before renderer insertion', () => {
@@ -55,6 +57,7 @@ test('renderResultMarkup escapes generated section content before renderer inser
     sections: [
       {
         title: '<img src=x onerror=alert(1)>',
+        listenerNotes: 'A <b>note</b> with tags.',
         summary: 'A <b>summary</b> with tags.',
         narrative: 'A "quoted" sci-fi scene & cliffhanger.',
         wordCount: 42
@@ -65,6 +68,7 @@ test('renderResultMarkup escapes generated section content before renderer inser
   assert.equal(markup.includes('<script>alert("title")</script>'), false)
   assert.equal(markup.includes('<img src=x onerror=alert(1)>'), false)
   assert.equal(markup.includes('&lt;script&gt;alert(&quot;title&quot;)&lt;/script&gt;'), true)
+  assert.equal(markup.includes('A &lt;b&gt;note&lt;/b&gt; with tags.'), true)
   assert.equal(markup.includes('A &lt;b&gt;summary&lt;/b&gt; with tags.'), true)
   assert.equal(markup.includes('A &quot;quoted&quot; sci-fi scene &amp; cliffhanger.'), true)
   assert.equal(markup.includes('Google Doc'), false)
