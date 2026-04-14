@@ -121,8 +121,13 @@ async function beginReading({ title, hint, fallbackText, startNative }) {
   const result = await startNative()
 
   if (result.ok) {
-    setReadingState(title, hint, 'Playback active.', true)
-    setStatus('Reading aloud.', [title])
+    const playbackMeta = result.provider === 'elevenlabs'
+      ? 'ElevenLabs playback active.'
+      : 'Local playback active.'
+    setReadingState(title, hint, playbackMeta, true)
+    setStatus('Reading aloud.', result.fallbackReason
+      ? [title, `Fallback reason: ${result.fallbackReason}`]
+      : [title])
     return
   }
 

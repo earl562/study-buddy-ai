@@ -59,7 +59,8 @@ test('renders the premium PDF reading workspace and generates a recap', async ()
     await expect(page.locator('#selectionSummary')).toContainText('2 of 9 selected')
 
     await page.locator('#readerPane').getByRole('button', { name: 'Read aloud' }).click()
-    await expect(page.locator('#statusBox')).toContainText('Reading aloud.')
+    await expect(page.locator('#statusBox')).toContainText('Starting read-aloud...')
+    await expect(page.locator('#statusBox')).toContainText('Introduction')
     await expect(page.locator('#readingTitle')).toContainText('Introduction')
     await page.getByRole('button', { name: 'Stop Reading' }).click()
     await expect(page.locator('#statusBox')).toContainText('Read-aloud stopped.')
@@ -102,7 +103,7 @@ test('renders the audio workspace and generates a personalized study packet', as
     await page.getByRole('button', { name: 'Open' }).first().click()
     await page.locator('#notesEditor').fill('The speech should sound like a briefing I can revisit later.')
     await page.getByRole('button', { name: 'Read aloud' }).first().click()
-    await expect(page.locator('#statusBox')).toContainText('Reading aloud.')
+    await expect(page.locator('#statusBox')).toContainText('Starting read-aloud...')
     await page.getByRole('button', { name: 'Stop Reading' }).click()
     await expect(page.locator('#statusBox')).toContainText('Read-aloud stopped.')
 

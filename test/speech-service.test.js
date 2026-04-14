@@ -7,6 +7,9 @@ test('speech service prefers say on macOS and starts playback', async () => {
   let spawned = null
   const service = createSpeechService({
     platform: 'darwin',
+    readFileImpl: async () => {
+      throw new Error('missing auth')
+    },
     spawnImpl: (command, args) => {
       spawned = { command, args }
       return {
@@ -23,12 +26,16 @@ test('speech service prefers say on macOS and starts playback', async () => {
   assert.equal(result.ok, true)
   assert.equal(spawned.command, 'say')
   assert.equal(spawned.args[0], 'Mission log')
+  assert.equal(result.provider, 'local')
 })
 
 test('speech service can stop an active playback process', async () => {
   let killed = false
   const service = createSpeechService({
     platform: 'darwin',
+    readFileImpl: async () => {
+      throw new Error('missing auth')
+    },
     spawnImpl: () => ({
       once: () => {},
       kill: () => {
@@ -46,7 +53,10 @@ test('speech service can stop an active playback process', async () => {
 
 test('speech service rejects an invalid command override before playback starts', async () => {
   const service = createSpeechService({
-    commandOverride: '/definitely/not/a/real/binary'
+    commandOverride: '/definitely/not/a/real/binary',
+    readFileImpl: async () => {
+      throw new Error('missing auth')
+    }
   })
 
   await assert.rejects(
@@ -60,6 +70,9 @@ test('speech service prefers spd-say before espeak on non-darwin platforms', asy
   let spawned = null
   const service = createSpeechService({
     platform: 'linux',
+    readFileImpl: async () => {
+      throw new Error('missing auth')
+    },
     lookupRunner: async (_command, args) => {
       lookups.push(args.at(-1))
     },
@@ -82,6 +95,9 @@ test('speech service clips oversized text before spawning', async () => {
   let spawned = null
   const service = createSpeechService({
     platform: 'darwin',
+    readFileImpl: async () => {
+      throw new Error('missing auth')
+    },
     spawnImpl: (command, args) => {
       spawned = { command, args }
       return {
@@ -97,11 +113,68 @@ test('speech service clips oversized text before spawning', async () => {
   assert.equal(spawned.args[0].length, 5000)
 })
 
+test('speech service uses ElevenLabs when a CLI-auth key is available', async () => {
+  let spawned = null
+  const service = createSpeechService({
+    platform: 'darwin',
+    readFileImpl: async () => 'test-elevenlabs-key',
+    fetchImpl: async () => ({
+      ok: true,
+      arrayBuffer: async () => new TextEncoder().encode('audio-bytes').buffer
+    }),
+    lookupRunner: async () => {},
+    spawnImpl: (command, args) => {
+      spawned = { command, args }
+      return {
+        once: () => {},
+        kill: () => {}
+      }
+    }
+  })
+
+  const result = await service.speakText('Mission log')
+
+  assert.equal(result.ok, true)
+  assert.equal(result.provider, 'elevenlabs')
+  assert.equal(spawned.command, 'afplay')
+  assert.equal(spawned.args[0].endsWith('.mp3'), true)
+})
+
+test('speech service falls back to local speech when ElevenLabs request fails', async () => {
+  const spawned = []
+  const service = createSpeechService({
+    platform: 'darwin',
+    readFileImpl: async () => 'test-elevenlabs-key',
+    fetchImpl: async () => ({
+      ok: false,
+      status: 401,
+      text: async () => 'unauthorized'
+    }),
+    spawnImpl: (command, args) => {
+      spawned.push({ command, args })
+      return {
+        once: () => {},
+        kill: () => {}
+      }
+    }
+  })
+
+  const result = await service.speakText('Mission log')
+
+  assert.equal(result.ok, true)
+  assert.equal(result.provider, 'local')
+  assert.match(result.fallbackReason, /ElevenLabs request failed: 401/)
+  assert.equal(spawned.at(-1).command, 'say')
+})
+
 test('speech service falls back to espeak when spd-say is unavailable', async () => {
   const lookups = []
   let spawned = null
   const service = createSpeechService({
     platform: 'linux',
+    readFileImpl: async () => {
+      throw new Error('missing auth')
+    },
     lookupRunner: async (_command, args) => {
       const lookup = args.at(-1)
       lookups.push(lookup)
