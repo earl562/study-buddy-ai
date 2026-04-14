@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Study Forge</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <h1>Study Forge</h1>
+        <p class="lede">
+          Inspect a PDF or audio source, choose the chapters that matter, and export a local sci-fi
+          study document built from deterministic local summaries and narration.
+        </p>
+        <div class="note">
+          PDFs use direct text extraction. Audio uses local Whisper. The writing step stays local
+          too, so the v1 pipeline does not depend on paid token usage.
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="panel">
+          <h2>Source</h2>
+
+          <div class="grid">
+            <div class="field-row">
+              <label for="inputKind">Input type</label>
+              <select id="inputKind">
+                <option value="pdf">PDF</option>
+                <option value="audio">Audio</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <label for="sectionLimit">Section limit</label>
+              <input id="sectionLimit" type="number" min="1" max="20" value="6" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <label for="sourceInput">Book / paper URL or local file path</label>
+            <div class="inline-row">
+              <input
+                id="sourceInput"
+                type="text"
+                value="https://arxiv.org/pdf/2604.08224"
+                placeholder="https://arxiv.org/pdf/2604.08224"
+              />
+              <button id="pickButton" type="button">Choose File</button>
+            </div>
+          </div>
+
+          <div class="button-row">
+            <button id="inspectButton" type="button">Inspect Source</button>
+            <button id="runButton" class="primary" type="button" disabled>Generate Study Output</button>
+          </div>
+
+          <p class="micro-note">
+            Inspect first to detect chapters. Generate only uses the sections you leave checked.
+          </p>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <h2>Detected Chapters</h2>
+            <div id="selectionSummary" class="panel-meta">No source inspected yet.</div>
+          </div>
+          <div id="sectionBox" class="results">
+            <p class="empty-note">Inspect a source to choose chapters before generation.</p>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Status</h2>
+          <pre id="statusBox">Idle.</pre>
+        </section>
+
+        <section class="panel">
+          <h2>Results</h2>
+          <div id="resultsBox" class="results">
+            <p class="empty-note">No study output yet.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./renderer.js"></script>
+  </body>
+  </html>

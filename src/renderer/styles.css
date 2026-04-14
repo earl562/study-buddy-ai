@@ -1,0 +1,260 @@
+:root {
+  --bg: #0b1020;
+  --panel: #121933;
+  --panel-2: #172043;
+  --text: #eef3ff;
+  --muted: #a4b1d4;
+  --line: #2b3767;
+  --accent: #7ef3b3;
+  --accent-2: #8fb8ff;
+  --accent-3: #ffd98a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at top left, rgba(126, 243, 179, 0.18), transparent 18%),
+    radial-gradient(circle at bottom right, rgba(143, 184, 255, 0.12), transparent 20%),
+    var(--bg);
+  color: var(--text);
+}
+
+.shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+}
+
+.sidebar {
+  padding: 28px;
+  border-right: 1px solid var(--line);
+  background: rgba(12, 18, 37, 0.88);
+}
+
+.sidebar h1 {
+  margin: 0 0 16px;
+  font-size: 2.2rem;
+}
+
+.lede {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.note {
+  margin-top: 22px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(126, 243, 179, 0.08);
+  border: 1px solid rgba(126, 243, 179, 0.25);
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.main {
+  padding: 28px;
+  display: grid;
+  gap: 20px;
+}
+
+.panel {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: rgba(18, 25, 51, 0.94);
+}
+
+.panel h2,
+.panel h3 {
+  margin-top: 0;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: baseline;
+  margin-bottom: 16px;
+}
+
+.panel-meta {
+  color: var(--accent-3);
+  font-size: 0.9rem;
+}
+
+.field-row {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.field-row label {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.inline-row,
+.grid,
+.button-row {
+  display: grid;
+  gap: 12px;
+}
+
+.inline-row {
+  grid-template-columns: 1fr auto;
+}
+
+.grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.button-row {
+  grid-template-columns: repeat(2, minmax(0, max-content));
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+input,
+select,
+button {
+  font: inherit;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+button {
+  padding: 12px 16px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: var(--accent-2);
+  color: #09111e;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button.primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.micro-note,
+.empty-note {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+#statusBox {
+  min-height: 120px;
+  margin: 0;
+  padding: 14px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: #0d1328;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+.results {
+  display: grid;
+  gap: 14px;
+}
+
+.result-card,
+.section-picker {
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+}
+
+.result-card p,
+.section-copy p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.section-picker {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+.section-picker:has(.section-checkbox:checked) {
+  border-color: rgba(126, 243, 179, 0.45);
+  box-shadow: inset 0 0 0 1px rgba(126, 243, 179, 0.15);
+}
+
+.section-checkbox {
+  width: 18px;
+  height: 18px;
+  margin-top: 5px;
+}
+
+.section-heading,
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.section-heading {
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.chip-row {
+  margin-top: 12px;
+}
+
+.chip {
+  border-radius: 999px;
+  padding: 5px 10px;
+  background: rgba(143, 184, 255, 0.12);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 920px) {
+  .shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .grid,
+  .inline-row,
+  .button-row {
+    grid-template-columns: 1fr;
+  }
+
+  .panel-header,
+  .section-heading {
+    display: block;
+  }
+
+  .panel-meta {
+    margin-top: 8px;
+  }
+}
