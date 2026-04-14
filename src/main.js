@@ -3,7 +3,14 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { inspectStudySource, generateStudyOutput, getStudySectionForReading } from './services/study-pipeline.js'
+import { getProviderStatus } from './services/provider-status.js'
 import { createSpeechService } from './services/speech-service.js'
+import {
+  answerQuestionWithOpenAI,
+  createMemoryAidWithOpenAI,
+  extractConceptsWithOpenAI,
+  summarizeWithOpenAI
+} from './services/study-buddy-service.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -64,6 +71,10 @@ ipcMain.handle('study:inspect', async (_event, payload) => {
   return await inspectStudySource(payload)
 })
 
+ipcMain.handle('study:provider-status', async () => {
+  return await getProviderStatus()
+})
+
 ipcMain.handle('study:run', async (_event, payload) => {
   return await generateStudyOutput(payload)
 })
@@ -122,4 +133,26 @@ ipcMain.handle('study:reveal-docx', async (_event, payload) => {
 
   shell.showItemInFolder(filePath)
   return { ok: true }
+})
+
+ipcMain.handle('study:buddy', async (_event, payload) => {
+  try {
+    switch (payload?.action) {
+      case 'summary':
+        return { ok: true, content: await summarizeWithOpenAI(payload) }
+      case 'concepts':
+        return { ok: true, content: await extractConceptsWithOpenAI(payload) }
+      case 'question':
+        return { ok: true, content: await answerQuestionWithOpenAI(payload) }
+      case 'memory-aid':
+        return { ok: true, content: await createMemoryAidWithOpenAI(payload) }
+      default:
+        return { ok: false, error: 'Unknown Study Buddy action.' }
+    }
+  } catch (error) {
+    return {
+      ok: false,
+      error: error.message
+    }
+  }
 })

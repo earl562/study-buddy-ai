@@ -7,108 +7,157 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="shell">
-      <aside class="sidebar">
-        <h1>Study Forge</h1>
-        <p class="lede">
-          Inspect a PDF or audio source, choose the chapters that matter, and export a local sci-fi
-          study document built from deterministic local summaries and narration.
-        </p>
-        <div class="note">
-          PDFs use direct text extraction. Audio uses local Whisper. The writing step stays local
-          too, so the v1 pipeline does not depend on paid token usage.
+    <div class="app-shell">
+      <aside class="library-rail">
+        <div class="brand-block">
+          <div class="eyebrow">Study Forge</div>
+          <h1>Study Buddy</h1>
+          <p>
+            Read, listen, annotate, and turn dense papers into memorable study sessions.
+          </p>
         </div>
-      </aside>
 
-      <main class="main">
-        <section class="panel">
-          <div class="panel-header">
-            <h2>Start Session</h2>
-            <div class="panel-meta">1. Load source  2. Listen and note  3. Generate recap</div>
+        <section class="rail-card">
+          <div class="rail-card-header">
+            <h2>Session</h2>
+            <span id="providerBadge" class="status-pill muted">Local-first</span>
           </div>
 
-          <div class="grid">
-            <div class="field-row">
-              <label for="protagonistName">Main character</label>
-              <input id="protagonistName" type="text" value="You" placeholder="Your name" />
-            </div>
+          <label class="field-row">
+            <span>Main character</span>
+            <input id="protagonistName" type="text" value="You" placeholder="Your name" />
+          </label>
 
-            <div class="field-row">
-              <label for="inputKind">Input type</label>
-              <select id="inputKind">
-                <option value="pdf">PDF</option>
-                <option value="audio">Audio</option>
-              </select>
-            </div>
+          <label class="field-row">
+            <span>Input type</span>
+            <select id="inputKind">
+              <option value="pdf">PDF</option>
+              <option value="audio">Audio</option>
+            </select>
+          </label>
 
-            <div class="field-row compact">
-              <label for="sectionLimit">Section limit</label>
-              <input id="sectionLimit" type="number" min="1" max="20" value="6" />
-            </div>
-          </div>
-
-          <div class="field-row">
-            <label for="sourceInput">Paste a source URL or choose a local file</label>
-            <div class="inline-row">
+          <label class="field-row">
+            <span>Source</span>
+            <div class="stack">
               <input
                 id="sourceInput"
                 type="text"
                 value="https://arxiv.org/pdf/2604.08224"
-                placeholder="https://arxiv.org/pdf/2604.08224"
+                placeholder="Paste a URL or choose a file"
               />
               <button id="pickButton" type="button">Choose File</button>
             </div>
-            <div id="sourceSummary" class="micro-note">ArXiv links, local PDFs, and audio files all work here.</div>
-          </div>
+          </label>
 
-          <div class="button-row">
+          <details class="advanced-panel">
+            <summary>Advanced</summary>
+            <label class="field-row">
+              <span>Section limit</span>
+              <input id="sectionLimit" type="number" min="1" max="20" value="6" />
+            </label>
+            <p id="sourceSummary" class="micro-note">ArXiv links, local PDFs, and audio files work here.</p>
+          </details>
+
+          <div class="action-stack">
             <button id="inspectButton" type="button">Inspect Source</button>
             <button id="runButton" class="primary" type="button" disabled>Generate Study Output</button>
           </div>
-
-          <p class="micro-note">
-            Inspect first to detect chapters. You can listen to a section, jot your notes, and then
-            generate a sci-fi study packet with you as the main character.
-          </p>
         </section>
 
-        <section class="panel">
-          <div class="panel-header">
-            <h2>Now Reading</h2>
-            <div id="readingMeta" class="panel-meta">No section is playing yet.</div>
+        <section class="rail-card">
+          <div class="rail-card-header">
+            <h2>Chapters</h2>
+            <span id="selectionSummary" class="status-pill">No source yet</span>
           </div>
-          <div class="playback-bar">
-            <div>
-              <div id="readingTitle" class="playback-title">Ready to read aloud</div>
-              <div id="readingHint" class="micro-note">Use Read aloud on a section or generated recap.</div>
+          <p id="selectionDetails" class="micro-note">Inspect a source to start a listening session.</p>
+          <div id="sectionBox" class="chapter-list">
+            <p class="empty-note">Inspect a source to build your reading list.</p>
+          </div>
+        </section>
+      </aside>
+
+      <main class="reader-stage">
+        <section class="hero-card">
+          <div class="cover-shell">
+            <div class="cover-book">
+              <div class="cover-spine"></div>
+              <div id="coverTitle" class="cover-title">Study Forge</div>
+              <div id="coverSubtitle" class="cover-subtitle">Load a paper to begin</div>
             </div>
+          </div>
+          <div class="hero-copy">
+            <div class="eyebrow">Current Document</div>
+            <h2 id="documentTitle">Ready for a new study session</h2>
+            <p id="documentSubtitle">
+              Inspect a source to create a chapter map, then listen, annotate, and generate your recap.
+            </p>
+            <div id="documentMeta" class="chip-row">
+              <span class="chip">Waiting for source</span>
+            </div>
+            <pre id="statusBox" class="status-card">Idle.</pre>
+          </div>
+        </section>
+
+        <section class="playback-bar">
+          <div>
+            <div id="readingTitle" class="playback-title">Ready to read aloud</div>
+            <div id="readingHint" class="micro-note">Use Read aloud on a chapter or generated recap.</div>
+          </div>
+          <div class="playback-actions">
+            <span id="readingMeta" class="status-pill muted">No section is playing yet.</span>
             <button id="stopSpeakingButton" type="button" disabled>Stop Reading</button>
           </div>
         </section>
 
-        <section class="panel">
-          <div class="panel-header">
-            <h2>Detected Chapters</h2>
-            <div id="selectionSummary" class="panel-meta">No source inspected yet.</div>
-          </div>
-          <div id="selectionDetails" class="micro-note">Inspect a source to start a listening session.</div>
-          <div id="sectionBox" class="results">
-            <p class="empty-note">Inspect a source to choose chapters before generation.</p>
-          </div>
-        </section>
-
-        <section class="panel">
-          <h2>Status</h2>
-          <pre id="statusBox">Idle.</pre>
-        </section>
-
-        <section class="panel">
-          <h2>Results</h2>
-          <div id="resultsBox" class="results">
-            <p class="empty-note">No study output yet.</p>
-          </div>
+        <section id="readerPane" class="reader-pane">
+          <p class="empty-note">Your active reading view will appear here after inspection.</p>
         </section>
       </main>
+
+      <aside class="buddy-rail">
+        <section class="rail-card">
+          <div class="rail-card-header">
+            <h2>Study Buddy</h2>
+            <span id="openaiStatus" class="status-pill muted">Checking...</span>
+          </div>
+          <p id="providerDetails" class="micro-note">Provider status will appear here.</p>
+          <div class="buddy-actions">
+            <button id="buddySummaryButton" type="button">Summarize</button>
+            <button id="buddyConceptsButton" type="button">Key Concepts</button>
+            <button id="buddyMemoryAidButton" type="button">Memory Aid</button>
+          </div>
+          <label class="field-row">
+            <span>Ask Study Buddy</span>
+            <textarea id="buddyQuestion" placeholder="Ask about the current section..."></textarea>
+          </label>
+          <button id="buddyQuestionButton" class="primary" type="button">Ask Question</button>
+          <div id="buddyOutput" class="buddy-output">
+            <p class="empty-note">OpenAI-powered study help will appear here when configured.</p>
+          </div>
+        </section>
+
+        <section class="rail-card">
+          <div class="rail-card-header">
+            <h2>Notes</h2>
+            <span id="notesState" class="status-pill muted">No active section</span>
+          </div>
+          <p id="activeSectionLabel" class="micro-note">Choose a chapter to start taking notes.</p>
+          <label class="field-row">
+            <span>Reader notes</span>
+            <textarea id="notesEditor" placeholder="What matters in this section?" disabled></textarea>
+          </label>
+        </section>
+
+        <section class="rail-card">
+          <div class="rail-card-header">
+            <h2>Study Output</h2>
+            <span id="outputMeta" class="status-pill muted">No recap yet</span>
+          </div>
+          <div id="resultsBox" class="buddy-output">
+            <p class="empty-note">Generate a study output to see summaries, narration, and export actions.</p>
+          </div>
+        </section>
+      </aside>
     </div>
 
     <script type="module" src="./renderer.js"></script>

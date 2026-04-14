@@ -34,6 +34,7 @@ function toInspectableSection(section) {
   return {
     id: section.id,
     title: section.title,
+    text: section.text,
     wordCount: section.wordCount,
     preview: trimWords(section.text, 28)
   }

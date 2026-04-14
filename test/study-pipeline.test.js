@@ -33,7 +33,7 @@ test('inspectStudySource returns repo-friendly metadata for PDFs', async () => {
   assert.equal(inspection.document.title, 'Externalization in LLM Agents')
   assert.equal(inspection.extraction.strategy, 'pdf-text-with-heading-split')
   assert.equal(inspection.document.sectionCount >= 2, true)
-  assert.equal(Object.hasOwn(inspection.sections[0], 'text'), false)
+  assert.equal(typeof inspection.sections[0].text, 'string')
   assert.equal(typeof inspection.sections[0].preview, 'string')
 })
 
