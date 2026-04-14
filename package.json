@@ -5,7 +5,8 @@
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
-    "test": "node --test ./test/*.test.js"
+    "test": "node --test ./test/*.test.js",
+    "test:e2e": "playwright test -c ./playwright.config.mjs"
   },
   "dependencies": {
     "docx": "^9.5.1",
