@@ -50,3 +50,47 @@ npm run test:mutation
 ```
 
 The repo follows an OMX/TDD style: behavior should be locked with tests first, and mutation testing should be used to expose weak assertions before shipping.
+
+## OMX Quick Start
+
+This repo is intended to be worked on with the `oh-my-codex` workflow layer.
+
+### Baseline operator setup
+
+```bash
+npm install -g @openai/codex oh-my-codex
+omx setup
+omx doctor
+```
+
+### Recommended flow
+
+1. `omx --high`
+2. `$deep-interview --quick "..."` only when the request is still ambiguous
+3. `$ralplan --consensus --deliberate "..."` for a spec/ADR/test-plan gate
+4. `$team 3:executor "..."` for coordinated execution lanes
+5. `$ralph "..."` only if a later persistent verification/fix loop is still needed
+
+### Why this repo uses that flow
+
+- planning and architecture should be explicit before broad execution
+- TDD and mutation testing are treated as first-class release gates
+- provider-heavy behavior (OpenAI, ElevenLabs, Whisper, fallback speech) benefits from explicit verification lanes
+
+Useful commands:
+
+```bash
+omx doctor
+omx status
+omx cancel
+```
+
+## OMX Planning Artifacts
+
+Tracked OMX-style release planning docs live in:
+
+- [`docs/omx-prd-study-buddy-open-source-release.md`](./docs/omx-prd-study-buddy-open-source-release.md)
+- [`docs/omx-test-spec-study-buddy-open-source-release.md`](./docs/omx-test-spec-study-buddy-open-source-release.md)
+- [`docs/omx-execution-prompts.md`](./docs/omx-execution-prompts.md)
+
+These complement the local `.omx/` workflow by keeping the release PRD, test spec, and operator prompts versioned in the public repo.
