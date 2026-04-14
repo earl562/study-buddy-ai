@@ -11,6 +11,19 @@ These prompts are aligned with the official `oh-my-codex` workflow:
 
 The goal is to avoid vague execution, preserve explicit planning artifacts, and keep verification evidence mandatory.
 
+## Verification Priority
+
+For this project, the verification order is explicit:
+
+1. `npm run test:e2e`
+   The primary release proof. This must validate the real Electron app through Playwright CLI.
+2. `npm test`
+   Unit/service contract proof.
+3. `npm run test:mutation`
+   Assertion-strength proof.
+
+When the work touches playback, chaptering, notes, provider behavior, Study Buddy outputs, or visible UI, do not treat unit tests as sufficient without a passing Playwright CLI run.
+
 ## Setup / Health Prompt
 
 ```text
@@ -66,9 +79,11 @@ Lane 2: Study Buddy notes + OpenAI grounding
 Lane 3: TTS/provider handling + verification
 
 Rules:
+- Playwright CLI is the main app-validation surface
 - TDD first
 - keep diffs reviewable
 - rerun tests after each lane merge
+- rerun `npm run test:e2e` after every user-facing or runtime change
 - use mutation survivors to decide the next test additions
 - keep one lane focused on verification evidence before shutdown
 ```
@@ -83,6 +98,7 @@ $ralph
 Continue from the approved PRD and test spec.
 Do not reopen planning.
 Close the remaining implementation, verification, and release blockers with fresh evidence.
+Playwright CLI remains the primary proof for user-facing behavior.
 ```
 
 ## Deep Interview Prompt

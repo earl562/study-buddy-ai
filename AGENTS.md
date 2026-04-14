@@ -27,10 +27,22 @@ Do not skip straight to broad execution modes on vague requests when a planning 
 ## TDD + Mutation Testing
 
 - Write or tighten tests before changing behavior whenever practical.
+- Treat `npm run test:e2e` as the primary proof that the app works.
 - Run `npm test` after meaningful changes.
 - Run `npm run test:e2e` after UI/runtime changes.
 - Run `npm run test:mutation` on focused service slices and treat survivors as actionable coverage gaps.
 - Do not weaken tests or delete them to make the suite pass.
+
+## E2E Priority
+
+- The whole point of release validation is to test the real Electron app through Playwright CLI.
+- Do not rely on unit tests alone when the behavior is user-facing.
+- For UI, provider, playback, reader, and note-taking work:
+  1. run Playwright CLI
+  2. debug from the failure
+  3. implement the minimum fix
+  4. rerun Playwright CLI
+  5. then rerun unit and mutation checks
 
 ## Release Expectations
 

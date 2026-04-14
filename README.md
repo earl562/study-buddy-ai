@@ -43,13 +43,21 @@ That keeps the implementation honest while preserving a usable local fallback wh
 
 ## Testing
 
+The primary way to validate the app is **end-to-end through the real Electron UI with Playwright CLI**.
+
 ```bash
 npm test
 npm run test:e2e
 npm run test:mutation
 ```
 
-The repo follows an OMX/TDD style: behavior should be locked with tests first, and mutation testing should be used to expose weak assertions before shipping.
+Use them with this priority:
+
+1. `npm run test:e2e` — prove the real Electron app works through Playwright CLI
+2. `npm test` — lock service and contract behavior
+3. `npm run test:mutation` — find weak assertions and tighten tests
+
+The repo follows an OMX/TDD style: behavior should be locked with tests first, but the release bar is the real app working end-to-end under Playwright CLI. Mutation testing is used to expose weak assertions before shipping.
 
 ## OMX Quick Start
 
@@ -74,7 +82,8 @@ omx doctor
 ### Why this repo uses that flow
 
 - planning and architecture should be explicit before broad execution
-- TDD and mutation testing are treated as first-class release gates
+- Playwright CLI e2e is the primary app-validation gate
+- TDD and mutation testing are treated as first-class supporting release gates
 - provider-heavy behavior (OpenAI, ElevenLabs, Whisper, fallback speech) benefits from explicit verification lanes
 
 Useful commands:
